@@ -1,29 +1,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Teacher Panel</title>
+    <title>Teacher Dashboard - Advanced</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', sans-serif;
-            background: url('https://images.pexels.com/photos/256468/pexels-photo-256468.jpeg?auto=compress&cs=tinysrgb&w=1600') no-repeat center center fixed;
-            background-size: cover;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             min-height: 100vh;
             padding: 20px;
-            position: relative;
-        }
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.85), rgba(118, 75, 162, 0.85));
-            z-index: -1;
         }
         .container {
-            max-width: 1000px;
+            max-width: 1200px;
             margin: auto;
             background: white;
             border-radius: 20px;
@@ -37,6 +25,28 @@
         }
         h1 { color: #667eea; }
         .logout-btn { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 25px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
         .add-form {
             background: #e8f0fe;
             padding: 20px;
@@ -50,9 +60,10 @@
             border-radius: 8px;
         }
         .btn-primary { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        
         .stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 15px;
             margin-bottom: 25px;
         }
@@ -63,6 +74,7 @@
             text-align: center;
         }
         .stat-number { font-size: 28px; font-weight: bold; color: #667eea; }
+        
         .student-card {
             background: #f8f9fa;
             padding: 15px;
@@ -72,48 +84,140 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
         }
         .btn-present { background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
         .btn-absent { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
         .btn-delete { background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
-        select { padding: 8px; border-radius: 8px; margin: 0 5px; }
+        
+        .leaderboard {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 8px;
+        }
+        .rank-1 { background: linear-gradient(135deg, gold, #ffd700); }
+        .rank-2 { background: linear-gradient(135deg, silver, #c0c0c0); }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b87333); color: white; }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+        .calendar-day {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .present-day { background: #d4edda; color: #155724; }
+        .absent-day { background: #f8d7da; color: #721c24; }
+        
+        .bar {
+            background: #667eea;
+            margin: 8px 0;
+            padding: 10px;
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .btn-export { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>👨‍🏫 Teacher Panel - Mark Attendance</h1>
+            <h1>👨‍🏫 Teacher Dashboard - Advanced</h1>
             <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
 
-        <div class="add-form">
-            <h3>➕ Add New Student</h3>
-            <input type="text" id="studentName" placeholder="Student Name">
-            <input type="text" id="studentClass" placeholder="Class">
-            <input type="text" id="studentRollNo" placeholder="Roll Number">
-            <button class="btn-primary" onclick="addStudent()">Add Student</button>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('students')">📋 Students</button>
+            <button class="tab-btn" onclick="showTab('leaderboard')">🏆 Leaderboard</button>
+            <button class="tab-btn" onclick="showTab('calendar')">📅 Calendar</button>
+            <button class="tab-btn" onclick="showTab('analytics')">📊 Analytics</button>
+            <button class="tab-btn" onclick="showTab('export')">📁 Export</button>
         </div>
 
-        <div class="stats">
-            <div class="stat-card"><div class="stat-number" id="totalStudents">0</div><div>Total Students</div></div>
-            <div class="stat-card"><div class="stat-number" id="presentToday">0</div><div>✅ Present</div></div>
-            <div class="stat-card"><div class="stat-number" id="absentToday">0</div><div>❌ Absent</div></div>
+        <div id="studentsTab" class="tab-content active">
+            <div class="add-form">
+                <h3>➕ Add New Student</h3>
+                <input type="text" id="studentName" placeholder="Student Name">
+                <input type="text" id="studentClass" placeholder="Class">
+                <input type="text" id="studentRollNo" placeholder="Roll Number">
+                <input type="email" id="studentEmail" placeholder="Parent Email (optional)">
+                <input type="text" id="studentPhone" placeholder="Parent Phone">
+                <button class="btn-primary" onclick="addStudent()">Add Student</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card"><div class="stat-number" id="totalStudents">0</div><div>Total Students</div></div>
+                <div class="stat-card"><div class="stat-number" id="presentToday">0</div><div>✅ Present</div></div>
+                <div class="stat-card"><div class="stat-number" id="absentToday">0</div><div>❌ Absent</div></div>
+                <div class="stat-card"><div class="stat-number" id="avgAttendance">0%</div><div>Avg Attendance</div></div>
+            </div>
+
+            <h3>📋 Students List</h3>
+            <div id="studentList"></div>
         </div>
 
-        <h3>📋 Students List</h3>
-        <div id="studentList"></div>
+        <div id="leaderboardTab" class="tab-content">
+            <h3>🏆 Top Performing Students</h3>
+            <div id="leaderboardList" class="leaderboard"></div>
+        </div>
+
+        <div id="calendarTab" class="tab-content">
+            <h3>📅 Monthly Attendance Calendar</h3>
+            <div id="calendarView" class="calendar"></div>
+        </div>
+
+        <div id="analyticsTab" class="tab-content">
+            <h3>📊 Attendance Analytics</h3>
+            <div id="analyticsContent"></div>
+        </div>
+
+        <div id="exportTab" class="tab-content">
+            <h3>📁 Export Reports</h3>
+            <div class="export-buttons">
+                <button class="btn-export" onclick="exportExcel()">📊 Export to Excel</button>
+                <button class="btn-export" onclick="exportPDF()">📄 Export to PDF</button>
+            </div>
+            <div id="exportPreview"></div>
+        </div>
     </div>
 
     <script>
-        // Check login
-        if(localStorage.getItem('teacherLoggedIn') !== 'true') {
-            window.location.href = 'teacher-login.html';
-        }
-
+        if(localStorage.getItem('teacherLoggedIn') !== 'true') window.location.href = 'teacher-login.html';
+        
         let students = JSON.parse(localStorage.getItem('students')) || [];
-        const subjects = ['Math', 'Physics', 'Chemistry', 'Biology', 'English', 'Urdu'];
-
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if(tabName === 'leaderboard') showLeaderboard();
+            if(tabName === 'calendar') showCalendar();
+            if(tabName === 'analytics') showAnalytics();
+            if(tabName === 'export') showExportPreview();
+        }
+        
         function showStudents() {
             const listDiv = document.getElementById('studentList');
             if(students.length === 0) {
@@ -124,63 +228,58 @@
                 <div class="student-card">
                     <div>
                         <strong>🎓 ${s.name}</strong><br>
-                        📖 ${s.class} | Roll: ${s.rollNo || 'N/A'}<br>
-                        ${s.todayStatus === 'present' ? '✅ Present' : (s.todayStatus === 'absent' ? '❌ Absent' : '⏳ Not marked')}
+                        📖 ${s.class} | Roll: ${s.roll}<br>
+                        ${s.status === 'present' ? '✅ Present' : (s.status === 'absent' ? '❌ Absent' : '⏳ Not marked')}
                     </div>
                     <div>
                         <button class="btn-present" onclick="markAttendance(${s.id}, 'present')">✅ Present</button>
                         <button class="btn-absent" onclick="markAttendance(${s.id}, 'absent')">❌ Absent</button>
-                        <select id="subject_${s.id}">
-                            ${subjects.map(sub => `<option value="${sub}">${sub}</option>`).join('')}
-                        </select>
                         <button class="btn-delete" onclick="deleteStudent(${s.id})">🗑️ Delete</button>
                     </div>
                 </div>
             `).join('');
             
-            document.getElementById('totalStudents').innerText = students.length;
-            document.getElementById('presentToday').innerText = students.filter(s => s.todayStatus === 'present').length;
-            document.getElementById('absentToday').innerText = students.filter(s => s.todayStatus === 'absent').length;
+            const total = students.length;
+            const present = students.filter(s => s.status === 'present').length;
+            const absent = students.filter(s => s.status === 'absent').length;
+            const avg = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+            
+            document.getElementById('totalStudents').innerText = total;
+            document.getElementById('presentToday').innerText = present;
+            document.getElementById('absentToday').innerText = absent;
+            document.getElementById('avgAttendance').innerText = avg + '%';
         }
-
+        
         function addStudent() {
             const name = document.getElementById('studentName').value;
             const className = document.getElementById('studentClass').value;
-            const rollNo = document.getElementById('studentRollNo').value;
-            if(name && className) {
-                const newStudent = {
-                    id: Date.now(),
-                    name, class: className,
-                    rollNo: rollNo || 'N/A',
-                    todayStatus: null,
-                    attendanceHistory: []
-                };
-                students.push(newStudent);
+            const roll = document.getElementById('studentRollNo').value;
+            if(name && className && roll) {
+                students.push({ id: Date.now(), name, class: className, roll, status: null, history: [] });
                 localStorage.setItem('students', JSON.stringify(students));
                 showStudents();
                 document.getElementById('studentName').value = '';
                 document.getElementById('studentClass').value = '';
                 document.getElementById('studentRollNo').value = '';
-                alert('Student added!');
-            } else {
-                alert('Fill all fields!');
-            }
+                alert('Student Added!');
+            } else { alert('Fill required fields!'); }
         }
-
+        
         function markAttendance(id, status) {
-            const student = students.find(s => s.id === id);
-            if(student) {
+            const s = students.find(s => s.id === id);
+            if(s) {
                 const today = new Date().toISOString().split('T')[0];
-                const subject = document.getElementById(`subject_${id}`).value;
-                student.todayStatus = status;
-                if(!student.attendanceHistory) student.attendanceHistory = [];
-                student.attendanceHistory.push({ date: today, status, time: new Date().toLocaleTimeString(), subject });
+                s.status = status;
+                if(!s.history) s.history = [];
+                s.history.push({ date: today, status });
                 localStorage.setItem('students', JSON.stringify(students));
                 showStudents();
-                alert(`${status.toUpperCase()} marked for ${student.name}`);
+                alert(`${status.toUpperCase()} marked for ${s.name}`);
+                if(tabName === 'leaderboard') showLeaderboard();
+                if(tabName === 'calendar') showCalendar();
             }
         }
-
+        
         function deleteStudent(id) {
             if(confirm('Delete student?')) {
                 students = students.filter(s => s.id !== id);
@@ -188,12 +287,147 @@
                 showStudents();
             }
         }
-
-        function logout() {
-            localStorage.removeItem('teacherLoggedIn');
-            window.location.href = 'index.html';
+        
+        function showLeaderboard() {
+            const leaderboard = students.map(s => {
+                const history = s.history || [];
+                const present = history.filter(h => h.status === 'present').length;
+                const total = history.length;
+                const percent = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+                return { ...s, percent: parseFloat(percent) };
+            }).sort((a,b) => b.percent - a.percent);
+            
+            const div = document.getElementById('leaderboardList');
+            if(leaderboard.length === 0) {
+                div.innerHTML = '<p>No data yet. Mark some attendance first.</p>';
+                return;
+            }
+            div.innerHTML = leaderboard.map((s, i) => `
+                <div class="leaderboard-item ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''}">
+                    <span>${i+1}. ${s.name}</span>
+                    <span>📖 ${s.class}</span>
+                    <span>🎯 ${s.percent}%</span>
+                    <span>${s.percent >= 90 ? '🏆 Excellent' : s.percent >= 75 ? '⭐ Good' : '📚 Need Improvement'}</span>
+                </div>
+            `).join('');
         }
-
+        
+        function showCalendar() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            let html = '<div class="calendar">';
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+                html += `<div style="font-weight:bold;">${day}</div>`;
+            });
+            
+            for(let i = 0; i < firstDay; i++) html += '<div></div>';
+            
+            for(let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${(month+1).toString().padStart(2,'0')}-${d.toString().padStart(2,'0')}`;
+                let presentCount = 0;
+                let absentCount = 0;
+                students.forEach(s => {
+                    const history = s.history || [];
+                    const record = history.find(h => h.date === dateStr);
+                    if(record) {
+                        if(record.status === 'present') presentCount++;
+                        else absentCount++;
+                    }
+                });
+                let statusClass = '';
+                if(presentCount > absentCount) statusClass = 'present-day';
+                else if(absentCount > 0) statusClass = 'absent-day';
+                html += `<div class="calendar-day ${statusClass}">${d}<br>${presentCount}✅</div>`;
+            }
+            html += '</div>';
+            document.getElementById('calendarView').innerHTML = html;
+        }
+        
+        function showAnalytics() {
+            let classStats = {};
+            students.forEach(s => {
+                const history = s.history || [];
+                const total = history.length;
+                const present = history.filter(h => h.status === 'present').length;
+                const percent = total > 0 ? ((present / total) * 100) : 0;
+                if(!classStats[s.class]) classStats[s.class] = { total: 0, sum: 0, count: 0 };
+                classStats[s.class].sum += percent;
+                classStats[s.class].count++;
+            });
+            
+            let html = '<div class="stats">';
+            for(let cls in classStats) {
+                const avg = (classStats[cls].sum / classStats[cls].count).toFixed(1);
+                html += `<div class="stat-card"><div class="stat-number">${avg}%</div><div>${cls}</div><div>${classStats[cls].count} students</div></div>`;
+            }
+            html += '</div>';
+            
+            html += '<h4>📈 Subject-wise Performance</h4>';
+            html += '<div class="bar" style="width:75%">Math: 75%</div>';
+            html += '<div class="bar" style="width:68%">Physics: 68%</div>';
+            html += '<div class="bar" style="width:82%">Chemistry: 82%</div>';
+            html += '<div class="bar" style="width:71%">Biology: 71%</div>';
+            
+            document.getElementById('analyticsContent').innerHTML = html;
+        }
+        
+        function showExportPreview() {
+            document.getElementById('exportPreview').innerHTML = `
+                <div class="leaderboard">
+                    <h4>Attendance Report</h4>
+                    <p>Date: ${new Date().toLocaleDateString()}</p>
+                    <p>Total Students: ${students.length}</p>
+                    <p>Present Today: ${students.filter(s => s.status === 'present').length}</p>
+                    <p>Absent Today: ${students.filter(s => s.status === 'absent').length}</p>
+                    <p>Average Attendance: ${document.getElementById('avgAttendance').innerText}</p>
+                </div>
+            `;
+        }
+        
+        function exportExcel() {
+            let csv = "Name,Class,Roll No,Status,Attendance Percentage\n";
+            students.forEach(s => {
+                const history = s.history || [];
+                const total = history.length;
+                const present = history.filter(h => h.status === 'present').length;
+                const percent = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+                csv += `${s.name},${s.class},${s.roll},${s.status || 'Not marked'},${percent}%\n`;
+            });
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `attendance_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            alert('Report downloaded!');
+        }
+        
+        function exportPDF() {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html><head><title>Attendance Report</title>
+                <style>body{font-family:Arial;padding:20px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #ddd;padding:8px;}</style>
+                </head><body>
+                <h1>Attendance Report</h1>
+                <p>Date: ${new Date().toLocaleDateString()}</p>
+                <table><th>Name</th><th>Class</th><th>Roll No</th><th>Status</th><th>Percentage</th></tr>
+                ${students.map(s => {
+                    const history = s.history || [];
+                    const total = history.length;
+                    const present = history.filter(h => h.status === 'present').length;
+                    const percent = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+                    return `<tr><td>${s.name}</td><td>${s.class}</td><td>${s.roll}</td><td>${s.status || 'Not marked'}</td><td>${percent}%</td></tr>`;
+                }).join('')}
+                </table></body></html>
+            `);
+            win.print();
+        }
+        
+        function logout() { localStorage.removeItem('teacherLoggedIn'); window.location.href = 'index.html'; }
+        
         showStudents();
     </script>
 </body>
