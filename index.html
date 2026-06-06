@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance System - Choose Role</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.pexels.com/photos/256468/pexels-photo-256468.jpeg?auto=compress&cs=tinysrgb&w=1600') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.85), rgba(118, 75, 162, 0.85));
+            z-index: -1;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+        h1 {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .role-box {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 50px;
+        }
+        .role-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            width: 250px;
+        }
+        .role-card:hover {
+            transform: translateY(-10px);
+        }
+        .role-card .icon {
+            font-size: 80px;
+        }
+        .role-card h2 {
+            margin: 20px 0;
+            color: #333;
+        }
+        .role-card p {
+            color: #666;
+        }
+        .teacher-card { border-top: 5px solid #667eea; }
+        .student-card { border-top: 5px solid #28a745; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Attendance Management System</h1>
+        <div class="role-box">
+            <div class="role-card teacher-card" onclick="selectRole('teacher')">
+                <div class="icon">👨‍🏫</div>
+                <h2>Teacher</h2>
+                <p>Mark attendance, Add students, Manage records</p>
+            </div>
+            <div class="role-card student-card" onclick="selectRole('student')">
+                <div class="icon">👨‍🎓</div>
+                <h2>Student</h2>
+                <p>View my attendance records</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(role) {
+            if(role === 'teacher') {
+                window.location.href = 'teacher-login.html';
+            } else {
+                window.location.href = 'student-login.html';
+            }
+        }
+    </script>
+</body>
+</html>

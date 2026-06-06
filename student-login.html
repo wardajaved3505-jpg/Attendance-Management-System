@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.pexels.com/photos/256468/pexels-photo-256468.jpeg?auto=compress&cs=tinysrgb&w=1600') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.85), rgba(118, 75, 162, 0.85));
+            z-index: -1;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 350px;
+            text-align: center;
+        }
+        h1 { color: #28a745; margin-bottom: 30px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .back-btn {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        .error { color: red; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👨‍🎓 Student Login</h1>
+        <input type="text" id="rollNo" placeholder="Enter Roll Number">
+        <input type="text" id="studentName" placeholder="Enter Your Name">
+        <button onclick="login()">View Attendance</button>
+        <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <script>
+        function login() {
+            const rollNo = document.getElementById('rollNo').value;
+            const name = document.getElementById('studentName').value;
+            
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+            const student = students.find(s => (s.rollNo === rollNo || s.name.toLowerCase() === name.toLowerCase()));
+            
+            if(student) {
+                localStorage.setItem('currentStudent', JSON.stringify(student));
+                window.location.href = 'student-panel.html';
+            } else {
+                document.getElementById('errorMsg').innerText = 'Student not found! Contact teacher.';
+            }
+        }
+    </script>
+</body>
+</html>

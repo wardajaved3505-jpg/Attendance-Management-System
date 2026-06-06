@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.pexels.com/photos/256468/pexels-photo-256468.jpeg?auto=compress&cs=tinysrgb&w=1600') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.85), rgba(118, 75, 162, 0.85));
+            z-index: -1;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 { color: #28a745; }
+        .logout-btn { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .profile {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-number { font-size: 28px; font-weight: bold; color: #28a745; }
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            background: #e0e0e0;
+        }
+        .filter-btn.active { background: #28a745; color: white; }
+        .attendance-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #28a745;
+        }
+        .present { border-left-color: #28a745; background: #d4edda; }
+        .absent { border-left-color: #dc3545; background: #f8d7da; }
+        .status-present { color: #28a745; font-weight: bold; }
+        .status-absent { color: #dc3545; font-weight: bold; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍🎓 My Attendance Record</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="profile" id="profileInfo">Loading...</div>
+
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number" id="totalDays">0</div><div>Total Days</div></div>
+            <div class="stat-card"><div class="stat-number" id="presentDays">0</div><div>✅ Present</div></div>
+            <div class="stat-card"><div class="stat-number" id="absentDays">0</div><div>❌ Absent</div></div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterAttendance('all')">All</button>
+            <button class="filter-btn" onclick="filterAttendance('present')">✅ Present</button>
+            <button class="filter-btn" onclick="filterAttendance('absent')">❌ Absent</button>
+        </div>
+
+        <div id="attendanceList">Loading...</div>
+    </div>
+
+    <script>
+        const currentStudent = JSON.parse(localStorage.getItem('currentStudent'));
+        if(!currentStudent) window.location.href = 'student-login.html';
+
+        let currentFilter = 'all';
+
+        document.getElementById('profileInfo').innerHTML = `
+            <div><strong>👨‍🎓 ${currentStudent.name}</strong></div>
+            <div>📖 ${currentStudent.class}</div>
+            <div>🆔 Roll: ${currentStudent.rollNo || 'N/A'}</div>
+        `;
+
+        function loadStats() {
+            const history = currentStudent.attendanceHistory || [];
+            document.getElementById('totalDays').innerText = history.length;
+            document.getElementById('presentDays').innerText = history.filter(a => a.status === 'present').length;
+            document.getElementById('absentDays').innerText = history.filter(a => a.status === 'absent').length;
+        }
+
+        function displayAttendance() {
+            let history = currentStudent.attendanceHistory || [];
+            if(currentFilter !== 'all') history = history.filter(a => a.status === currentFilter);
+            history.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            const div = document.getElementById('attendanceList');
+            if(history.length === 0) {
+                div.innerHTML = '<div class="empty-state">📭 No attendance records found</div>';
+                return;
+            }
+            div.innerHTML = history.map(record => `
+                <div class="attendance-item ${record.status}">
+                    <div>
+                        <strong>📅 ${record.date}</strong><br>
+                        📖 ${record.subject || 'General'}<br>
+                        🕐 ${record.time || 'N/A'}
+                    </div>
+                    <div class="${record.status === 'present' ? 'status-present' : 'status-absent'}">
+                        ${record.status === 'present' ? '✅ PRESENT' : '❌ ABSENT'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterAttendance(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            displayAttendance();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentStudent');
+            window.location.href = 'index.html';
+        }
+
+        loadStats();
+        displayAttendance();
+    </script>
+</body>
+</html>

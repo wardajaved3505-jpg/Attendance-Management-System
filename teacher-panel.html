@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.pexels.com/photos/256468/pexels-photo-256468.jpeg?auto=compress&cs=tinysrgb&w=1600') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.85), rgba(118, 75, 162, 0.85));
+            z-index: -1;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 { color: #667eea; }
+        .logout-btn { background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .add-form {
+            background: #e8f0fe;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        .add-form input {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .btn-primary { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-number { font-size: 28px; font-weight: bold; color: #667eea; }
+        .student-card {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-present { background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
+        .btn-absent { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
+        .btn-delete { background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
+        select { padding: 8px; border-radius: 8px; margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👨‍🏫 Teacher Panel - Mark Attendance</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="add-form">
+            <h3>➕ Add New Student</h3>
+            <input type="text" id="studentName" placeholder="Student Name">
+            <input type="text" id="studentClass" placeholder="Class">
+            <input type="text" id="studentRollNo" placeholder="Roll Number">
+            <button class="btn-primary" onclick="addStudent()">Add Student</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number" id="totalStudents">0</div><div>Total Students</div></div>
+            <div class="stat-card"><div class="stat-number" id="presentToday">0</div><div>✅ Present</div></div>
+            <div class="stat-card"><div class="stat-number" id="absentToday">0</div><div>❌ Absent</div></div>
+        </div>
+
+        <h3>📋 Students List</h3>
+        <div id="studentList"></div>
+    </div>
+
+    <script>
+        // Check login
+        if(localStorage.getItem('teacherLoggedIn') !== 'true') {
+            window.location.href = 'teacher-login.html';
+        }
+
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        const subjects = ['Math', 'Physics', 'Chemistry', 'Biology', 'English', 'Urdu'];
+
+        function showStudents() {
+            const listDiv = document.getElementById('studentList');
+            if(students.length === 0) {
+                listDiv.innerHTML = '<p>No students. Add one above.</p>';
+                return;
+            }
+            listDiv.innerHTML = students.map(s => `
+                <div class="student-card">
+                    <div>
+                        <strong>🎓 ${s.name}</strong><br>
+                        📖 ${s.class} | Roll: ${s.rollNo || 'N/A'}<br>
+                        ${s.todayStatus === 'present' ? '✅ Present' : (s.todayStatus === 'absent' ? '❌ Absent' : '⏳ Not marked')}
+                    </div>
+                    <div>
+                        <button class="btn-present" onclick="markAttendance(${s.id}, 'present')">✅ Present</button>
+                        <button class="btn-absent" onclick="markAttendance(${s.id}, 'absent')">❌ Absent</button>
+                        <select id="subject_${s.id}">
+                            ${subjects.map(sub => `<option value="${sub}">${sub}</option>`).join('')}
+                        </select>
+                        <button class="btn-delete" onclick="deleteStudent(${s.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('totalStudents').innerText = students.length;
+            document.getElementById('presentToday').innerText = students.filter(s => s.todayStatus === 'present').length;
+            document.getElementById('absentToday').innerText = students.filter(s => s.todayStatus === 'absent').length;
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentName').value;
+            const className = document.getElementById('studentClass').value;
+            const rollNo = document.getElementById('studentRollNo').value;
+            if(name && className) {
+                const newStudent = {
+                    id: Date.now(),
+                    name, class: className,
+                    rollNo: rollNo || 'N/A',
+                    todayStatus: null,
+                    attendanceHistory: []
+                };
+                students.push(newStudent);
+                localStorage.setItem('students', JSON.stringify(students));
+                showStudents();
+                document.getElementById('studentName').value = '';
+                document.getElementById('studentClass').value = '';
+                document.getElementById('studentRollNo').value = '';
+                alert('Student added!');
+            } else {
+                alert('Fill all fields!');
+            }
+        }
+
+        function markAttendance(id, status) {
+            const student = students.find(s => s.id === id);
+            if(student) {
+                const today = new Date().toISOString().split('T')[0];
+                const subject = document.getElementById(`subject_${id}`).value;
+                student.todayStatus = status;
+                if(!student.attendanceHistory) student.attendanceHistory = [];
+                student.attendanceHistory.push({ date: today, status, time: new Date().toLocaleTimeString(), subject });
+                localStorage.setItem('students', JSON.stringify(students));
+                showStudents();
+                alert(`${status.toUpperCase()} marked for ${student.name}`);
+            }
+        }
+
+        function deleteStudent(id) {
+            if(confirm('Delete student?')) {
+                students = students.filter(s => s.id !== id);
+                localStorage.setItem('students', JSON.stringify(students));
+                showStudents();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('teacherLoggedIn');
+            window.location.href = 'index.html';
+        }
+
+        showStudents();
+    </script>
+</body>
+</html>
